@@ -1,0 +1,1075 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>ADM Pilot Assessment Tool</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:wght@300;400;500;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet" />
+<script src="https://cdn.tailwindcss.com"></script>
+<style>
+  :root {
+    --forest: #0D231F;
+    --forest-mid: #122e28;
+    --forest-light: #1a3d35;
+    --offwhite: #F8F9F8;
+    --lime: #E2F1A7;
+    --lime-dark: #c8dc85;
+    --muted: #8aada7;
+    --danger: #e07070;
+    --card-bg: #112926;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background-color: var(--forest);
+    color: var(--offwhite);
+    font-family: 'DM Sans', sans-serif;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* ── HEADER ── */
+  .site-header {
+    background: linear-gradient(135deg, #0a1c18 0%, var(--forest-mid) 60%, #0f2822 100%);
+    border-bottom: 1px solid rgba(226,241,167,0.15);
+    padding: 2rem 2rem 1.5rem;
+    position: relative;
+    overflow: hidden;
+  }
+  .site-header::before {
+    content: '';
+    position: absolute;
+    top: -40px; right: -40px;
+    width: 280px; height: 280px;
+    background: radial-gradient(circle, rgba(226,241,167,0.07) 0%, transparent 70%);
+    border-radius: 50%;
+  }
+  .badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    background: rgba(226,241,167,0.12);
+    border: 1px solid rgba(226,241,167,0.3);
+    color: var(--lime);
+    padding: 0.25rem 0.75rem;
+    border-radius: 9999px;
+    font-size: 0.7rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    font-weight: 500;
+    font-family: 'DM Mono', monospace;
+    margin-bottom: 1rem;
+  }
+  .badge span { width: 6px; height: 6px; background: var(--lime); border-radius: 50%; display: inline-block; animation: pulse 2s infinite; }
+  @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:0.4} }
+
+  h1.brand {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: clamp(2.8rem, 6vw, 5rem);
+    letter-spacing: 0.05em;
+    line-height: 0.9;
+    color: var(--offwhite);
+  }
+  h1.brand em {
+    color: var(--lime);
+    font-style: normal;
+  }
+  .header-sub {
+    color: var(--muted);
+    font-size: 0.85rem;
+    margin-top: 0.75rem;
+    max-width: 480px;
+    line-height: 1.5;
+  }
+
+  /* ── TOOLTIP ── */
+  .tooltip-wrap { position: relative; display: inline-block; cursor: pointer; }
+  .tooltip-trigger {
+    color: var(--lime);
+    border-bottom: 1px dashed var(--lime-dark);
+    font-weight: 600;
+    transition: color 0.2s;
+  }
+  .tooltip-trigger:hover { color: #fff; }
+  .tooltip-box {
+    display: none;
+    position: absolute;
+    bottom: calc(100% + 8px);
+    left: 50%;
+    transform: translateX(-50%);
+    background: #0a1c18;
+    border: 1px solid rgba(226,241,167,0.3);
+    color: var(--offwhite);
+    padding: 0.75rem 1rem;
+    border-radius: 8px;
+    font-size: 0.78rem;
+    line-height: 1.5;
+    min-width: 240px;
+    max-width: 300px;
+    z-index: 100;
+    box-shadow: 0 8px 32px rgba(0,0,0,0.5);
+    font-family: 'DM Sans', sans-serif;
+    font-weight: 400;
+  }
+  .tooltip-box::after {
+    content: '';
+    position: absolute;
+    top: 100%; left: 50%;
+    transform: translateX(-50%);
+    border: 6px solid transparent;
+    border-top-color: rgba(226,241,167,0.3);
+  }
+  .tooltip-wrap:hover .tooltip-box { display: block; }
+  .tooltip-label {
+    display: block;
+    font-family: 'DM Mono', monospace;
+    font-size: 0.65rem;
+    color: var(--lime);
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    margin-bottom: 0.3rem;
+  }
+
+  /* ── SECTION HEADERS ── */
+  .section-label {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    margin-bottom: 1.5rem;
+  }
+  .section-num {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.65rem;
+    color: var(--lime);
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    background: rgba(226,241,167,0.1);
+    border: 1px solid rgba(226,241,167,0.25);
+    padding: 0.2rem 0.6rem;
+    border-radius: 4px;
+    white-space: nowrap;
+  }
+  .section-line { flex: 1; height: 1px; background: rgba(255,255,255,0.07); }
+  h2.section-title {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: clamp(1.6rem, 3.5vw, 2.4rem);
+    letter-spacing: 0.06em;
+    color: var(--offwhite);
+    margin-bottom: 0.3rem;
+  }
+  .section-desc {
+    color: var(--muted);
+    font-size: 0.83rem;
+    margin-bottom: 2rem;
+    max-width: 560px;
+    line-height: 1.6;
+  }
+
+  /* ── IMSAFE CARDS ── */
+  .imsafe-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 1rem;
+  }
+  .imsafe-card {
+    background: var(--card-bg);
+    border: 1.5px solid rgba(255,255,255,0.06);
+    border-radius: 12px;
+    padding: 1.25rem 1.25rem 1rem;
+    transition: border-color 0.3s, transform 0.2s, box-shadow 0.2s;
+    position: relative;
+    overflow: hidden;
+  }
+  .imsafe-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 3px;
+    background: rgba(255,255,255,0.05);
+    transition: background 0.3s;
+  }
+  .imsafe-card.checked {
+    border-color: rgba(226,241,167,0.45);
+    box-shadow: 0 0 20px rgba(226,241,167,0.06);
+  }
+  .imsafe-card.checked::before { background: var(--lime); }
+  .imsafe-card:hover { transform: translateY(-2px); box-shadow: 0 8px 24px rgba(0,0,0,0.3); }
+
+  .card-top {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    margin-bottom: 0.75rem;
+  }
+  .card-letter {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 2.5rem;
+    color: var(--lime);
+    line-height: 1;
+    opacity: 0.7;
+  }
+  .imsafe-card.checked .card-letter { opacity: 1; }
+
+  /* Custom checkbox */
+  .cb-wrap { display: flex; align-items: center; gap: 0.5rem; cursor: pointer; }
+  .cb-wrap input[type=checkbox] { display: none; }
+  .cb-box {
+    width: 22px; height: 22px;
+    border: 2px solid rgba(226,241,167,0.3);
+    border-radius: 5px;
+    display: flex; align-items: center; justify-content: center;
+    transition: all 0.2s;
+    flex-shrink: 0;
+  }
+  .cb-wrap input:checked + .cb-box {
+    background: var(--lime);
+    border-color: var(--lime);
+  }
+  .cb-wrap input:checked + .cb-box::after {
+    content: '';
+    width: 5px; height: 9px;
+    border-right: 2px solid var(--forest);
+    border-bottom: 2px solid var(--forest);
+    transform: rotate(45deg) translate(-1px,-1px);
+    display: block;
+  }
+  .cb-label {
+    font-size: 0.7rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--muted);
+    font-family: 'DM Mono', monospace;
+  }
+  .cb-wrap input:checked ~ .cb-label { color: var(--lime); }
+
+  .card-name {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 1.3rem;
+    letter-spacing: 0.05em;
+    color: var(--offwhite);
+    margin-bottom: 0.5rem;
+  }
+  .card-question {
+    font-size: 0.8rem;
+    color: var(--muted);
+    line-height: 1.55;
+    margin-bottom: 0.75rem;
+    font-style: italic;
+  }
+  .card-status-bar {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+    font-size: 0.7rem;
+    font-family: 'DM Mono', monospace;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--muted);
+    padding-top: 0.75rem;
+    border-top: 1px solid rgba(255,255,255,0.05);
+  }
+  .imsafe-card.checked .card-status-bar { color: var(--lime); }
+  .status-dot {
+    width: 6px; height: 6px;
+    border-radius: 50%;
+    background: var(--muted);
+    transition: background 0.3s;
+  }
+  .imsafe-card.checked .status-dot { background: var(--lime); }
+
+  /* ── PAVE SECTION ── */
+  .pave-section {
+    background: #0a1c18;
+    border-top: 1px solid rgba(226,241,167,0.08);
+    border-bottom: 1px solid rgba(226,241,167,0.08);
+    padding: 3rem 0;
+  }
+  .pave-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(270px, 1fr));
+    gap: 1px;
+    background: rgba(255,255,255,0.04);
+    border: 1px solid rgba(255,255,255,0.04);
+    border-radius: 12px;
+    overflow: hidden;
+  }
+  .pave-block {
+    background: #0c2220;
+    padding: 1.5rem;
+    position: relative;
+    transition: background 0.25s;
+  }
+  .pave-block:hover { background: #102825; }
+  .pave-icon {
+    font-size: 1.8rem;
+    margin-bottom: 0.75rem;
+    display: block;
+  }
+  .pave-letter {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 3rem;
+    color: var(--lime);
+    line-height: 0.85;
+    margin-bottom: 0.5rem;
+    opacity: 0.25;
+    position: absolute;
+    top: 1rem; right: 1.25rem;
+  }
+  .pave-name {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 1.4rem;
+    letter-spacing: 0.05em;
+    color: var(--lime);
+    margin-bottom: 0.5rem;
+  }
+  .pave-desc {
+    font-size: 0.8rem;
+    color: var(--muted);
+    line-height: 1.6;
+    margin-bottom: 1rem;
+  }
+  .pave-items {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 0.35rem;
+    margin-bottom: 1rem;
+  }
+  .pave-items li {
+    font-size: 0.78rem;
+    color: rgba(248,249,248,0.75);
+    display: flex;
+    gap: 0.5rem;
+    align-items: flex-start;
+    line-height: 1.45;
+  }
+  .pave-items li::before {
+    content: '—';
+    color: var(--lime);
+    flex-shrink: 0;
+    font-family: 'DM Mono', monospace;
+    font-size: 0.7rem;
+    margin-top: 0.1rem;
+  }
+  .tie-in-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    font-size: 0.68rem;
+    font-family: 'DM Mono', monospace;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--lime);
+    background: rgba(226,241,167,0.07);
+    border: 1px solid rgba(226,241,167,0.2);
+    padding: 0.3rem 0.7rem;
+    border-radius: 4px;
+    cursor: pointer;
+    position: relative;
+  }
+  .tie-in-popup {
+    display: none;
+    position: absolute;
+    bottom: calc(100% + 8px);
+    left: 0;
+    background: #061410;
+    border: 1px solid rgba(226,241,167,0.3);
+    padding: 0.8rem 1rem;
+    border-radius: 8px;
+    font-size: 0.75rem;
+    line-height: 1.55;
+    color: var(--offwhite);
+    min-width: 240px;
+    max-width: 300px;
+    z-index: 50;
+    font-family: 'DM Sans', sans-serif;
+    font-weight: 400;
+    box-shadow: 0 8px 32px rgba(0,0,0,0.6);
+    letter-spacing: 0;
+    text-transform: none;
+  }
+  .tie-in-popup .tip-head {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.6rem;
+    color: var(--lime);
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    display: block;
+    margin-bottom: 0.4rem;
+  }
+  .tie-in-btn:hover .tie-in-popup { display: block; }
+
+  /* ── DECIDE SECTION ── */
+  .decide-flow {
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+  }
+  .decide-step {
+    display: grid;
+    grid-template-columns: 80px 1fr;
+    gap: 0;
+    position: relative;
+  }
+  .decide-step:not(:last-child) .step-line { display: block; }
+  .step-col-left {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding-top: 1.25rem;
+  }
+  .step-circle {
+    width: 48px; height: 48px;
+    border-radius: 50%;
+    border: 2px solid rgba(226,241,167,0.35);
+    background: var(--card-bg);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 1.1rem;
+    color: var(--lime);
+    flex-shrink: 0;
+    z-index: 1;
+    transition: all 0.2s;
+  }
+  .decide-step:hover .step-circle {
+    background: var(--lime);
+    color: var(--forest);
+    border-color: var(--lime);
+  }
+  .step-line {
+    flex: 1;
+    width: 2px;
+    background: rgba(226,241,167,0.12);
+    margin-top: 4px;
+    min-height: 40px;
+  }
+  .step-content {
+    padding: 1.25rem 0 1.5rem 1.25rem;
+    border-bottom: 1px solid rgba(255,255,255,0.04);
+  }
+  .decide-step:last-child .step-content { border-bottom: none; }
+  .step-label {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.6rem;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--lime);
+    margin-bottom: 0.25rem;
+  }
+  .step-name {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 1.4rem;
+    letter-spacing: 0.04em;
+    color: var(--offwhite);
+    margin-bottom: 0.5rem;
+  }
+  .step-desc {
+    font-size: 0.82rem;
+    color: var(--muted);
+    line-height: 1.6;
+    margin-bottom: 0.75rem;
+  }
+  .cockpit-app {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.6rem;
+    background: rgba(226,241,167,0.05);
+    border: 1px solid rgba(226,241,167,0.15);
+    border-radius: 7px;
+    padding: 0.65rem 0.85rem;
+  }
+  .cockpit-icon {
+    font-size: 0.9rem;
+    flex-shrink: 0;
+    margin-top: 0.05rem;
+  }
+  .cockpit-text {
+    font-size: 0.78rem;
+    color: rgba(248,249,248,0.8);
+    line-height: 1.5;
+  }
+  .cockpit-text strong {
+    color: var(--lime);
+    font-weight: 500;
+    font-family: 'DM Mono', monospace;
+    font-size: 0.65rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    display: block;
+    margin-bottom: 0.2rem;
+  }
+
+  /* ── RESET BUTTON ── */
+  .reset-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.6rem;
+    background: transparent;
+    border: 1.5px solid rgba(226,241,167,0.3);
+    color: var(--lime);
+    padding: 0.8rem 2rem;
+    border-radius: 8px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.85rem;
+    font-weight: 600;
+    letter-spacing: 0.05em;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .reset-btn:hover {
+    background: rgba(226,241,167,0.08);
+    border-color: var(--lime);
+    transform: translateY(-1px);
+  }
+
+  /* ── PROGRESS BAR ── */
+  .progress-wrap { margin-bottom: 2rem; }
+  .progress-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 0.5rem;
+  }
+  .progress-label {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.65rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+  .progress-val {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.75rem;
+    color: var(--lime);
+    font-weight: 500;
+  }
+  .progress-bar-bg {
+    height: 4px;
+    background: rgba(255,255,255,0.06);
+    border-radius: 9999px;
+    overflow: hidden;
+  }
+  .progress-bar-fill {
+    height: 100%;
+    background: var(--lime);
+    border-radius: 9999px;
+    transition: width 0.4s cubic-bezier(0.4,0,0.2,1);
+    width: 0%;
+  }
+
+  /* ── FOOTER ── */
+  .site-footer {
+    border-top: 1px solid rgba(255,255,255,0.06);
+    padding: 1.5rem 2rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 1rem;
+  }
+  .footer-brand {
+    font-family: 'Bebas Neue', sans-serif;
+    letter-spacing: 0.08em;
+    color: var(--muted);
+    font-size: 1rem;
+  }
+  .footer-meta {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.65rem;
+    color: rgba(138,173,167,0.5);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+
+  /* ── RESPONSIVE ── */
+  @media (max-width: 640px) {
+    .site-header { padding: 1.5rem 1rem 1rem; }
+    .container { padding: 0 1rem; }
+    .imsafe-grid { grid-template-columns: 1fr; }
+    .pave-grid { grid-template-columns: 1fr; }
+    .decide-step { grid-template-columns: 56px 1fr; }
+    .step-circle { width: 40px; height: 40px; font-size: 0.9rem; }
+    .tooltip-box { min-width: 200px; max-width: 240px; left: 0; transform: none; }
+    .site-footer { flex-direction: column; align-items: flex-start; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ══════════ HEADER ══════════ -->
+<header class="site-header">
+  <div style="max-width:1100px;margin:0 auto;padding:0 1rem;">
+    <div class="badge">
+      <span></span>
+      FAA Advisory Circular AC 60-22 · ADM Framework
+    </div>
+    <h1 class="brand">ADM<br><em>Pilot Assessment</em></h1>
+    <p class="header-sub">
+      A structured pre-flight decision-making worksheet using
+      <span class="tooltip-wrap">
+        <span class="tooltip-trigger">ADM</span>
+        <span class="tooltip-box">
+          <span class="tooltip-label">Aeronautical Decision Making</span>
+          A systematic approach to the mental process used by aircraft pilots to consistently determine the best course of action in response to a given set of circumstances. Defined in FAA AC 60-22.
+        </span>
+      </span>,&nbsp;
+      <span class="tooltip-wrap">
+        <span class="tooltip-trigger">IMSAFE</span>
+        <span class="tooltip-box">
+          <span class="tooltip-label">Personal Minimums Checklist</span>
+          A mnemonic used to evaluate a pilot's personal readiness to fly: Illness, Medication, Stress, Alcohol, Fatigue, Emotions. Each factor can impair judgment and performance.
+        </span>
+      </span>,&nbsp;
+      <span class="tooltip-wrap">
+        <span class="tooltip-trigger">PAVE</span>
+        <span class="tooltip-box">
+          <span class="tooltip-label">Risk Identification Framework</span>
+          Pilot in command, Aircraft, enVironment, External pressures — a structured method for identifying hazards before and during flight. Part of the FAA Risk Management Handbook.
+        </span>
+      </span>, and&nbsp;
+      <span class="tooltip-wrap">
+        <span class="tooltip-trigger">DECIDE</span>
+        <span class="tooltip-box">
+          <span class="tooltip-label">6-Step Decision Model</span>
+          Detect, Evaluate, Consider, Identify, Decide, Execute & Reassess — a continuous loop for in-flight aeronautical decision making when abnormal or emergency conditions arise.
+        </span>
+      </span>.
+    </p>
+  </div>
+</header>
+
+<!-- ══════════ MAIN ══════════ -->
+<main style="max-width:1100px;margin:0 auto;padding:2.5rem 1rem 0;">
+
+  <!-- ── SECTION 1: IMSAFE ── -->
+  <section style="margin-bottom:3.5rem;">
+    <div class="section-label">
+      <span class="section-num">Section 01</span>
+      <div class="section-line"></div>
+    </div>
+    <h2 class="section-title">IMSAFE Pre-Flight Assessment</h2>
+    <p class="section-desc">
+      Evaluate your personal readiness before every flight. Check each element when you can confidently answer "No" to the risk question.
+    </p>
+
+    <!-- Progress -->
+    <div class="progress-wrap">
+      <div class="progress-header">
+        <span class="progress-label">Items Cleared</span>
+        <span class="progress-val" id="progressVal">0 / 6</span>
+      </div>
+      <div class="progress-bar-bg">
+        <div class="progress-bar-fill" id="progressBar"></div>
+      </div>
+    </div>
+
+    <div class="imsafe-grid" id="imsafeGrid">
+
+      <!-- I – Illness -->
+      <div class="imsafe-card" data-card="0">
+        <div class="card-top">
+          <span class="card-letter">I</span>
+          <label class="cb-wrap">
+            <input type="checkbox" class="imsafe-cb" onchange="updateCard(this)">
+            <span class="cb-box"></span>
+            <span class="cb-label">Clear</span>
+          </label>
+        </div>
+        <div class="card-name">Illness</div>
+        <div class="card-question">"Am I experiencing any symptoms — cold, headache, nausea, or anything else — that could worsen under flight stress or hypoxia?"</div>
+        <div class="card-status-bar">
+          <span class="status-dot"></span>
+          <span class="status-text">Not verified</span>
+        </div>
+      </div>
+
+      <!-- M – Medication -->
+      <div class="imsafe-card" data-card="1">
+        <div class="card-top">
+          <span class="card-letter">M</span>
+          <label class="cb-wrap">
+            <input type="checkbox" class="imsafe-cb" onchange="updateCard(this)">
+            <span class="cb-box"></span>
+            <span class="cb-label">Clear</span>
+          </label>
+        </div>
+        <div class="card-name">Medication</div>
+        <div class="card-question">"Have I taken any prescription or OTC medication in the last 24–48 hours that could cause drowsiness, impaired judgment, or slower reaction times?"</div>
+        <div class="card-status-bar">
+          <span class="status-dot"></span>
+          <span class="status-text">Not verified</span>
+        </div>
+      </div>
+
+      <!-- S – Stress -->
+      <div class="imsafe-card" data-card="2">
+        <div class="card-top">
+          <span class="card-letter">S</span>
+          <label class="cb-wrap">
+            <input type="checkbox" class="imsafe-cb" onchange="updateCard(this)">
+            <span class="cb-box"></span>
+            <span class="cb-label">Clear</span>
+          </label>
+        </div>
+        <div class="card-name">Stress</div>
+        <div class="card-question">"Am I under psychological pressure — financial, work, or personal — that may cause distraction or impair my situational awareness during flight?"</div>
+        <div class="card-status-bar">
+          <span class="status-dot"></span>
+          <span class="status-text">Not verified</span>
+        </div>
+      </div>
+
+      <!-- A – Alcohol -->
+      <div class="imsafe-card" data-card="3">
+        <div class="card-top">
+          <span class="card-letter">A</span>
+          <label class="cb-wrap">
+            <input type="checkbox" class="imsafe-cb" onchange="updateCard(this)">
+            <span class="cb-box"></span>
+            <span class="cb-label">Clear</span>
+          </label>
+        </div>
+        <div class="card-name">Alcohol</div>
+        <div class="card-question">"Have I consumed alcohol within the last 8 hours (FAA minimum) or within 24 hours if I still feel effects? BAC below 0.04%?"</div>
+        <div class="card-status-bar">
+          <span class="status-dot"></span>
+          <span class="status-text">Not verified</span>
+        </div>
+      </div>
+
+      <!-- F – Fatigue -->
+      <div class="imsafe-card" data-card="4">
+        <div class="card-top">
+          <span class="card-letter">F</span>
+          <label class="cb-wrap">
+            <input type="checkbox" class="imsafe-cb" onchange="updateCard(this)">
+            <span class="cb-box"></span>
+            <span class="cb-label">Clear</span>
+          </label>
+        </div>
+        <div class="card-name">Fatigue</div>
+        <div class="card-question">"Am I well-rested? Have I had adequate sleep (7–8 hrs)? Fatigue is cumulative — consider the past 72 hours, not just last night."</div>
+        <div class="card-status-bar">
+          <span class="status-dot"></span>
+          <span class="status-text">Not verified</span>
+        </div>
+      </div>
+
+      <!-- E – Emotions -->
+      <div class="imsafe-card" data-card="5">
+        <div class="card-top">
+          <span class="card-letter">E</span>
+          <label class="cb-wrap">
+            <input type="checkbox" class="imsafe-cb" onchange="updateCard(this)">
+            <span class="cb-box"></span>
+            <span class="cb-label">Clear</span>
+          </label>
+        </div>
+        <div class="card-name">Emotions</div>
+        <div class="card-question">"Am I emotionally stable? Anger, grief, excitement, or anxiety can narrow attention and override rational decision-making in the cockpit."</div>
+        <div class="card-status-bar">
+          <span class="status-dot"></span>
+          <span class="status-text">Not verified</span>
+        </div>
+      </div>
+
+    </div><!-- /imsafe-grid -->
+  </section>
+
+  <!-- ── SECTION 2: PAVE ── -->
+</main>
+
+<section class="pave-section">
+  <div style="max-width:1100px;margin:0 auto;padding:0 1rem;">
+    <div class="section-label">
+      <span class="section-num">Section 02</span>
+      <div class="section-line"></div>
+    </div>
+    <h2 class="section-title">PAVE Risk Framework</h2>
+    <p class="section-desc">
+      Identify hazards across four critical domains before every flight. Hover the "Tie-In Strategy" tags to see mitigation techniques.
+    </p>
+
+    <div class="pave-grid">
+
+      <!-- P – Pilot -->
+      <div class="pave-block">
+        <span class="pave-letter">P</span>
+        <span class="pave-icon">🧑‍✈️</span>
+        <div class="pave-name">Pilot</div>
+        <div class="pave-desc">Your health, currency, training, and mindset are the first line of defense against accidents.</div>
+        <ul class="pave-items">
+          <li>Current medical certificate valid?</li>
+          <li>Recent flight experience (90-day currency)?</li>
+          <li>Proficient in planned conditions (IFR, night, mountain)?</li>
+          <li>Physical and mental readiness (IMSAFE verified)?</li>
+        </ul>
+        <div class="tie-in-btn">
+          ⚡ Tie-In Strategy
+          <div class="tie-in-popup">
+            <span class="tip-head">Pilot Mitigation</span>
+            If currency is borderline, schedule a flight review or practice flight before the mission. Use the "Personal Minimums" contract to set go/no-go limits you commit to in advance — not during the flight when get-there-itis can override judgment.
+          </div>
+        </div>
+      </div>
+
+      <!-- A – Aircraft -->
+      <div class="pave-block">
+        <span class="pave-letter">A</span>
+        <span class="pave-icon">✈️</span>
+        <div class="pave-name">Aircraft</div>
+        <div class="pave-desc">Airworthiness, performance margins, and equipment status must match the demands of the planned flight.</div>
+        <ul class="pave-items">
+          <li>All AVIATE items (AD compliance, logbooks current)?</li>
+          <li>Performance within limits for weight, CG, density altitude?</li>
+          <li>Required equipment operative (KOEL items)?</li>
+          <li>Fuel reserves meet legal + personal minimums?</li>
+        </ul>
+        <div class="tie-in-btn">
+          ⚡ Tie-In Strategy
+          <div class="tie-in-popup">
+            <span class="tip-head">Aircraft Mitigation</span>
+            Use a personal equipment minimum list beyond the MEL. If the autopilot is inoperative and the flight is IFR, reconsider. Calculate performance conservatively — use 150% of POH figures in marginal conditions. Never launch with a known discrepancy you haven't consciously accepted.
+          </div>
+        </div>
+      </div>
+
+      <!-- V – enVironment -->
+      <div class="pave-block">
+        <span class="pave-letter">V</span>
+        <span class="pave-icon">🌦️</span>
+        <div class="pave-name">enVironment</div>
+        <div class="pave-desc">Weather, terrain, airspace, and airport conditions create the operational environment the flight must survive.</div>
+        <ul class="pave-items">
+          <li>Actual and forecast weather within personal minimums?</li>
+          <li>Terrain and obstacles along route identified?</li>
+          <li>Destination/alternate airports usable (hours, NOTAMs)?</li>
+          <li>Airspace, TFRs, and special use areas checked?</li>
+        </ul>
+        <div class="tie-in-btn">
+          ⚡ Tie-In Strategy
+          <div class="tie-in-popup">
+            <span class="tip-head">Environment Mitigation</span>
+            Establish personal weather minimums (e.g., ceiling ≥1,500 ft, visibility ≥3 SM for VFR) and commit to them. File an alternate even when not legally required. Use "Plan B and Plan C" thinking — identify escape routes and divert fields before departure, not when the situation deteriorates.
+          </div>
+        </div>
+      </div>
+
+      <!-- E – External Pressures -->
+      <div class="pave-block">
+        <span class="pave-letter">E</span>
+        <span class="pave-icon">⏱️</span>
+        <div class="pave-name">External Pressures</div>
+        <div class="pave-desc">Passenger expectations, schedule demands, and financial considerations are among the deadliest hazards in aviation.</div>
+        <ul class="pave-items">
+          <li>Is there real or perceived pressure to complete the flight?</li>
+          <li>Are passengers aware the flight may be cancelled?</li>
+          <li>Is the schedule flexible — can departure be delayed?</li>
+          <li>Am I flying to impress, or to arrive safely?</li>
+        </ul>
+        <div class="tie-in-btn">
+          ⚡ Tie-In Strategy
+          <div class="tie-in-popup">
+            <span class="tip-head">Pressure Mitigation</span>
+            Use the "Passenger Briefing" technique: before the flight, tell passengers that a go/no-go decision may be made at any point, and that safety is non-negotiable. Removing the social pressure to continue is one of the most effective ADM tools available. Have a canned answer ready: "I'm not comfortable with that — we're not going."
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<main style="max-width:1100px;margin:0 auto;padding:2.5rem 1rem 0;">
+
+  <!-- ── SECTION 3: DECIDE ── -->
+  <section style="margin-bottom:4rem;">
+    <div class="section-label">
+      <span class="section-num">Section 03</span>
+      <div class="section-line"></div>
+    </div>
+    <h2 class="section-title">The Enhanced DECIDE Model</h2>
+    <p class="section-desc">
+      A continuous, iterative loop for in-flight decision making. When an abnormality is detected, cycle through each step — then reassess from the top.
+    </p>
+
+    <div class="decide-flow">
+
+      <!-- D – Detect -->
+      <div class="decide-step">
+        <div class="step-col-left">
+          <div class="step-circle">D</div>
+          <div class="step-line"></div>
+        </div>
+        <div class="step-content">
+          <div class="step-label">Step 01</div>
+          <div class="step-name">Detect</div>
+          <div class="step-desc">Recognize that a change has occurred that requires a decision. A problem cannot be solved until it is noticed. Many accidents trace back to a failure to detect a hazard that was present and observable.</div>
+          <div class="cockpit-app">
+            <span class="cockpit-icon">🎛️</span>
+            <div class="cockpit-text">
+              <strong>Cockpit Application</strong>
+              Maintain a disciplined scan — cross-check primary flight instruments every 20–30 seconds. Use the "outside–inside" visual scan for VFR. Any deviation from expected readings (unusual attitude, unexpected ATC call, caution light) triggers the DECIDE loop.
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- E – Evaluate -->
+      <div class="decide-step">
+        <div class="step-col-left">
+          <div class="step-circle">E</div>
+          <div class="step-line"></div>
+        </div>
+        <div class="step-content">
+          <div class="step-label">Step 02</div>
+          <div class="step-name">Evaluate</div>
+          <div class="step-desc">Assess the nature and urgency of the change. Is it an emergency, urgent situation, or precautionary concern? Correctly categorizing the problem determines how much time you have and what resources to mobilize.</div>
+          <div class="cockpit-app">
+            <span class="cockpit-icon">🎛️</span>
+            <div class="cockpit-text">
+              <strong>Cockpit Application</strong>
+              Use "Aviate, Navigate, Communicate" priority order. Fly the aircraft first. Ask: how long until this becomes critical? Does it affect airworthiness or just comfort? Do not rush into action while the aircraft is out of control.
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- C – Consider -->
+      <div class="decide-step">
+        <div class="step-col-left">
+          <div class="step-circle">C</div>
+          <div class="step-line"></div>
+        </div>
+        <div class="step-content">
+          <div class="step-label">Step 03</div>
+          <div class="step-name">Consider</div>
+          <div class="step-desc">Generate a list of possible alternatives and their consequences. Avoid the trap of the first solution — especially under pressure. Experienced pilots maintain a mental library of options built through training and study.</div>
+          <div class="cockpit-app">
+            <span class="cockpit-icon">🎛️</span>
+            <div class="cockpit-text">
+              <strong>Cockpit Application</strong>
+              Run through at least 2–3 courses of action: continue, divert, declare emergency, return to departure. Reference QRH/checklists for abnormal procedures. For dual-pilot ops, brief the options aloud to your co-pilot.
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- I – Identify -->
+      <div class="decide-step">
+        <div class="step-col-left">
+          <div class="step-circle">I</div>
+          <div class="step-line"></div>
+        </div>
+        <div class="step-content">
+          <div class="step-label">Step 04</div>
+          <div class="step-name">Identify</div>
+          <div class="step-desc">Select the best course of action from the alternatives generated. This is where judgment — shaped by experience, training, and risk tolerance — is applied. A mediocre action executed promptly often beats a perfect action executed too late.</div>
+          <div class="cockpit-app">
+            <span class="cockpit-icon">🎛️</span>
+            <div class="cockpit-text">
+              <strong>Cockpit Application</strong>
+              Commit to one option and brief it: "We are diverting to KMEM, I have the aircraft, request priority handling." Eliminating ambiguity about who is flying and what the plan is reduces crew errors by over 60% in simulator studies.
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- D – Decide -->
+      <div class="decide-step">
+        <div class="step-col-left">
+          <div class="step-circle">D</div>
+          <div class="step-line"></div>
+        </div>
+        <div class="step-content">
+          <div class="step-label">Step 05</div>
+          <div class="step-name">Decide</div>
+          <div class="step-desc">Execute the chosen action plan. At this stage, commitment matters more than perfection. Hesitation and half-measures in a degraded situation are dangerous. Trust your training and act decisively.</div>
+          <div class="cockpit-app">
+            <span class="cockpit-icon">🎛️</span>
+            <div class="cockpit-text">
+              <strong>Cockpit Application</strong>
+              Declare your intent clearly on intercom and/or ATC. Execute the appropriate checklist. Maintain aircraft control throughout — do not sacrifice aircraft handling to troubleshoot a system failure.
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- E – Execute & Reassess -->
+      <div class="decide-step">
+        <div class="step-col-left">
+          <div class="step-circle">E</div>
+        </div>
+        <div class="step-content">
+          <div class="step-label">Step 06</div>
+          <div class="step-name">Execute & Reassess</div>
+          <div class="step-desc">Act on your decision and continuously monitor the outcome. The DECIDE model is a loop — once an action is taken, return to step one (Detect) to assess whether the problem has improved, stayed the same, or worsened. Stay adaptive.</div>
+          <div class="cockpit-app">
+            <span class="cockpit-icon">🎛️</span>
+            <div class="cockpit-text">
+              <strong>Cockpit Application</strong>
+              After each action, pause for 15–30 seconds and ask: "Did that help? Is the aircraft safe?" If the situation has changed, restart the loop. Do not become fixated on one solution if conditions evolve. Update ATC with your status.
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ── RESET + FOOTER ── -->
+  <div style="border-top:1px solid rgba(255,255,255,0.06);padding:2rem 0;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:1rem;margin-bottom:2rem;">
+    <div>
+      <div style="font-family:'Bebas Neue',sans-serif;font-size:1.3rem;letter-spacing:0.05em;color:var(--offwhite);margin-bottom:0.25rem;">Reset Assessment</div>
+      <div style="font-size:0.78rem;color:var(--muted);">Clears all IMSAFE checkboxes and resets the progress bar.</div>
+    </div>
+    <button class="reset-btn" onclick="resetAll()">
+      ↺ Reset All Checkboxes
+    </button>
+  </div>
+
+</main>
+
+<footer class="site-footer">
+  <span class="footer-brand">ADM Pilot Assessment Tool</span>
+  <span class="footer-meta">Based on FAA AC 60-22 · ADM Worksheet · For Training Use Only</span>
+</footer>
+
+<script>
+  function updateCard(checkbox) {
+    const card = checkbox.closest('.imsafe-card');
+    const statusText = card.querySelector('.status-text');
+    if (checkbox.checked) {
+      card.classList.add('checked');
+      statusText.textContent = 'Verified ✓';
+    } else {
+      card.classList.remove('checked');
+      statusText.textContent = 'Not verified';
+    }
+    updateProgress();
+  }
+
+  function updateProgress() {
+    const checkboxes = document.querySelectorAll('.imsafe-cb');
+    const checked = document.querySelectorAll('.imsafe-cb:checked').length;
+    const total = checkboxes.length;
+    document.getElementById('progressVal').textContent = `${checked} / ${total}`;
+    document.getElementById('progressBar').style.width = `${(checked / total) * 100}%`;
+  }
+
+  function resetAll() {
+    document.querySelectorAll('.imsafe-cb').forEach(cb => {
+      cb.checked = false;
+      const card = cb.closest('.imsafe-card');
+      card.classList.remove('checked');
+      card.querySelector('.status-text').textContent = 'Not verified';
+    });
+    updateProgress();
+  }
+</script>
+
+</body>
+</html>
